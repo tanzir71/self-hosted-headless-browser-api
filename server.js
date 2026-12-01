@@ -28,6 +28,13 @@ const same = (a, b) => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
+// Blocks DNS rebinding: a rebound page always sends its own domain name as Host, so IP literals are safe.
+const HOSTNAMES = new Set(['localhost', HOST.toLowerCase(), new URL(PUBLIC_WS).hostname]);
+const trustedHost = (req) => {
+  const name = /^(\[[0-9a-f:.]+\]|[^:@/?#\\]+)(:\d+)?$/i.exec(req.headers.host ?? '')?.[1].toLowerCase();
+  return name !== undefined && (HOSTNAMES.has(name) || net.isIP(name.replace(/^\[|\]$/g, '')) !== 0);
+};
+
 // ---- 1. Runner -------------------------------------------------------------
 
 const run = promisify(execFile);
@@ -174,6 +181,7 @@ async function createSession(body) {
 }
 
 async function route(req, res) {
+  if (!trustedHost(req)) throw new HttpError(403, 'Host not allowed');
   let url;
   try { url = new URL(req.url, 'http://localhost'); } catch { throw new HttpError(400, 'Bad URL'); }
   const { pathname } = url;
@@ -225,7 +233,7 @@ server.on('upgrade', (req, socket, head) => {
   let url;
   try { url = new URL(req.url, 'http://localhost'); } catch { /* rejected below */ }
   const s = sessions.get(url?.pathname.match(/^\/v1\/sessions\/([^/]+)\/cdp$/)?.[1]);
-  const allowed = s && s.status === 'RUNNING' && s.port &&
+  const allowed = trustedHost(req) && s && s.status === 'RUNNING' && s.port &&
     (same(url.searchParams.get('signingKey'), s.signingKey) || authed(req));
   if (!allowed) {
     socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');

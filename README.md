@@ -48,7 +48,7 @@ Headless only. Sessions do not survive a gateway restart. A session ends on time
 
 ## Security
 
-Binds to loopback. Change `API_KEY` before exposing it. A CDP URL is full control of the browser.
+Binds to loopback. Change `API_KEY` before exposing it. A CDP URL is full control of the browser. To block DNS rebinding, requests must reach the gateway by IP address, `localhost`, or the hostname set in `HOST` or `PUBLIC_WS`; others get 403 (401 on the CDP route).
 
 ## Licence
 
