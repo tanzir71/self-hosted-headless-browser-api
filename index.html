@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>headrail: self-hosted headless browser API</title>
+<meta name="description" content="Open-source headless browser API you run yourself. One HTTP call starts Chromium in its own Docker container and returns a CDP URL for Playwright, Puppeteer or your agent.">
+<link rel="canonical" href="https://tanzir71.github.io/self-hosted-headless-browser-api/">
+<meta name="theme-color" content="#0b6b4b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="headrail: self-hosted headless browser API">
+<meta property="og:description" content="Open-source headless browser API you run yourself. One HTTP call starts Chromium in its own Docker container and returns a CDP URL for Playwright, Puppeteer or your agent.">
+<meta property="og:url" content="https://tanzir71.github.io/self-hosted-headless-browser-api/">
+<meta property="og:image" content="https://tanzir71.github.io/self-hosted-headless-browser-api/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="headrail, a self-hosted headless browser API">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"headrail","description":"Open-source headless browser API you run yourself. One HTTP call starts Chromium in its own Docker container and returns a CDP URL for Playwright, Puppeteer or your agent.","codeRepository":"https://github.com/tanzir71/self-hosted-headless-browser-api","license":"https://www.apache.org/licenses/LICENSE-2.0","programmingLanguage":"JavaScript","runtimePlatform":"Node.js 22","url":"https://tanzir71.github.io/self-hosted-headless-browser-api/"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="lockup" href="./" aria-label="headrail home"><svg class="mark" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M14 58V25L26 19V28H32C41.94 28 50 36.06 50 46V58H38V46C38 42.69 35.31 40 32 40H26V58Z"/><path fill="var(--accent)" d="M14 6H26V14L14 20Z"/></svg><span>headrail</span></a>
+<nav aria-label="Main"><a href="#clients">Clients</a><a href="#how">How it works</a><a href="#compare">Compare</a><a href="#api">API</a><a href="#security">Security</a><a class="btn s" href="https://github.com/tanzir71/self-hosted-headless-browser-api">GitHub<svg class="ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg></a></nav>
+</div></header>
+<main id="main">
+<div class="hero"><div class="wrap">
+<div>
+<h1>Self-hosted headless browser API</h1>
+<p class="lead">Start a Chromium session with one HTTP call and connect over CDP from Playwright, Puppeteer or your agent. It runs in Docker on your own machine.</p>
+<div class="cta"><a class="btn p" href="https://github.com/tanzir71/self-hosted-headless-browser-api">View on GitHub<svg class="ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg></a><button class="btn s" id="copy" type="button"><span>Copy agent prompt</span><svg class="ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 6h8v8H6zM4 10H2V2h8v2"/></svg></button></div>
+<p class="fine">No account. No hourly bill.</p>
+<p class="sr" id="status" role="status"></p>
+</div>
+<div class="term"><p>Create a session</p>
+<pre tabindex="0" aria-label="Example request and response"><code><b>$</b> curl -X POST http://127.0.0.1:8787/v1/sessions \
+    -H "Authorization: Bearer local"
+
+{
+  <i>"id":</i> "78e15cf4-2b9d-4c1e-9f0a-6d3b5a7c8e21",
+  <i>"status":</i> <b>"RUNNING"</b>,
+  <i>"expiresAt":</i> "2026-12-01T13:00:00.000Z",
+  <i>"connectUrl":</i> "ws://127.0.0.1:8787/v1/sessions/78e1…/cdp?…",
+  …
+}</code></pre></div>
+</div></div>
+<div class="facts"><div class="wrap"><dl><div><dt>Runs on</dt><dd>Node 22+ and Docker</dd></div><div><dt>npm dependencies</dt><dd>None</dd></div><div><dt>Source</dt><dd>One 272-line server</dd></div><div><dt>Licence</dt><dd>Apache-2.0</dd></div></dl></div></div>
+<section class="sec" id="clients"><div class="wrap split">
+<div><h2>Swap launch for connect</h2><p class="sub">Anything that attaches over the Chrome DevTools Protocol can use the connect URL. The rest of your script stays the same.</p></div>
+<div><div class="diff"><div class="tabs" role="tablist" aria-label="Client"><button role="tab" type="button" id="tab-0" aria-controls="panel-0" aria-selected="true">Playwright</button><button role="tab" type="button" id="tab-1" aria-controls="panel-1" aria-selected="false" tabindex=-1>Puppeteer</button><button role="tab" type="button" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex=-1>Stagehand</button><button role="tab" type="button" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex=-1>browser-use</button><button role="tab" type="button" id="tab-4" aria-controls="panel-4" aria-selected="false" tabindex=-1>MCP</button></div><pre role="tabpanel" id="panel-0" aria-labelledby="tab-0" tabindex="0"><code><span class="ln">import { chromium } from "playwright";
+</span><span class="ln">
+</span><span class="ln add">const res = await fetch("http://127.0.0.1:8787/v1/sessions", {
+</span><span class="ln add">  method: "POST",
+</span><span class="ln add">  headers: { authorization: "Bearer local" },
+</span><span class="ln add">});
+</span><span class="ln add">const session = await res.json();
+</span><span class="ln">
+</span><span class="ln del">const browser = await chromium.launch();
+</span><span class="ln add">const browser = await chromium.connectOverCDP(session.connectUrl);
+</span><span class="ln">
+</span><span class="ln">const page = await browser.newPage();
+</span><span class="ln">await page.goto("https://example.com");
+</span></code></pre><pre role="tabpanel" id="panel-1" aria-labelledby="tab-1" tabindex="0" hidden><code><span class="ln">import puppeteer from "puppeteer-core";
+</span><span class="ln">
+</span><span class="ln add">const res = await fetch("http://127.0.0.1:8787/v1/sessions", {
+</span><span class="ln add">  method: "POST",
+</span><span class="ln add">  headers: { authorization: "Bearer local" },
+</span><span class="ln add">});
+</span><span class="ln add">const session = await res.json();
+</span><span class="ln">
+</span><span class="ln del">const browser = await puppeteer.launch();
+</span><span class="ln add">const browser = await puppeteer.connect({
+</span><span class="ln add">  browserWSEndpoint: session.connectUrl,
+</span><span class="ln add">});
+</span><span class="ln">
+</span><span class="ln">const page = await browser.newPage();
+</span><span class="ln">await page.goto("https://example.com");
+</span></code></pre><pre role="tabpanel" id="panel-2" aria-labelledby="tab-2" tabindex="0" hidden><code><span class="ln add">const res = await fetch("http://127.0.0.1:8787/v1/sessions", {
+</span><span class="ln add">  method: "POST",
+</span><span class="ln add">  headers: { authorization: "Bearer local" },
+</span><span class="ln add">});
+</span><span class="ln add">const session = await res.json();
+</span><span class="ln">
+</span><span class="ln add">const stagehand = new Stagehand({
+</span><span class="ln add">  env: "LOCAL",
+</span><span class="ln add">  localBrowserLaunchOptions: { cdpUrl: session.connectUrl },
+</span><span class="ln add">});
+</span><span class="ln">await stagehand.init();
+</span></code></pre><pre role="tabpanel" id="panel-3" aria-labelledby="tab-3" tabindex="0" hidden><code><span class="ln">import requests
+</span><span class="ln">from browser_use import Browser
+</span><span class="ln">
+</span><span class="ln add">session = requests.post(
+</span><span class="ln add">    "http://127.0.0.1:8787/v1/sessions",
+</span><span class="ln add">    headers={"Authorization": "Bearer local"},
+</span><span class="ln add">).json()
+</span><span class="ln">
+</span><span class="ln del">browser = Browser()
+</span><span class="ln add">browser = Browser(cdp_url=session["connectUrl"])
+</span></code></pre><pre role="tabpanel" id="panel-4" aria-labelledby="tab-4" tabindex="0" hidden><code><span class="ln"># 1. Create a session and note its connectUrl
+</span><span class="ln add">curl -X POST http://127.0.0.1:8787/v1/sessions \
+</span><span class="ln add">  -H "Authorization: Bearer local"
+</span><span class="ln">
+</span><span class="ln"># 2. Start the MCP server on it
+</span><span class="ln add">npx @playwright/mcp@latest --cdp-endpoint "&lt;connectUrl&gt;"
+</span></code></pre></div>
+<table class="kv other"><tbody><tr><th scope="row">Puppeteer</th><td><code>browserWSEndpoint</code></td></tr><tr><th scope="row">Stagehand 3.x</th><td><code>cdpUrl</code></td></tr><tr><th scope="row">browser-use</th><td><code>cdp_url</code></td></tr><tr><th scope="row">Playwright MCP</th><td><code>--cdp-endpoint</code></td></tr></tbody></table></div>
+</div></section>
+<section class="sec alt" id="how"><div class="wrap">
+<div class="top"><h2>Agent, gateway and browser on one machine</h2><p class="sub">Every call from create to release. Docker does the isolation, and CDP bytes pass straight through.</p></div>
+<svg class="seq" viewBox="0 0 1120 948" aria-hidden="true" focusable="false"><rect class="panel" x=".5" y=".5" width="1119" height="947" rx="8"/><path class="rule" d="M1 112.5H1119"/><text class="h" x="24" y="146">Create</text><text class="sub" x="24" y="168">One HTTP call</text><rect class="band" x="1" y="478" width="1118" height="202"/><path class="rule" d="M1 478.5H1119"/><text class="h" x="24" y="512">Connect</text><text class="sub" x="24" y="534">One WebSocket</text><path class="rule" d="M1 680.5H1119"/><text class="h" x="24" y="714">Release</text><text class="sub" x="24" y="736">Or a timeout</text><path class="rule" d="M1 886.5H1119"/><path class="life" d="M235 92V870"/><path class="life" d="M525 92V870"/><path class="life" d="M800 92V870"/><path class="life" d="M1010 92V816"/><rect class="act" x="521" y="152" width="8" height="292"/><rect class="act" x="521" y="518" width="8" height="348"/><rect class="act" x="796" y="232" width="8" height="86"/><rect class="act" x="796" y="772" width="8" height="44"/><rect class="act on" x="1006" y="274" width="8" height="542"/><rect class="who" x="140" y="24" width="190" height="68" rx="6"/><text class="t" x="235" y="53" text-anchor="middle">Your code</text><text class="m mu" x="235" y="75" text-anchor="middle">any CDP client</text><rect class="who" x="430" y="24" width="190" height="68" rx="6"/><text class="t" x="525" y="53" text-anchor="middle">Gateway</text><text class="m mu" x="525" y="75" text-anchor="middle">127.0.0.1:8787</text><rect class="who" x="705" y="24" width="190" height="68" rx="6"/><text class="t" x="800" y="53" text-anchor="middle">Docker</text><text class="m mu" x="800" y="75" text-anchor="middle">local daemon</text><rect class="who on" x="915" y="24" width="190" height="68" rx="6"/><text class="t" x="1010" y="53" text-anchor="middle">Chromium</text><text class="m mu" x="1010" y="75" text-anchor="middle">container, 2 GB cap</text><path class="call" d="M237 152H513"/><path class="head" d="M519 152L510 147.5V156.5Z"/><rect class="num" x="302" y="127" width="20" height="18" rx="9"/><text class="n" x="312" y="140" text-anchor="middle">1</text><text class="m" x="330" y="140">POST /v1/sessions</text><rect class="chk" x="541" y="166" width="250" height="26" rx="4"/><text class="c" x="551" y="183">Checks Host, API key and session limit</text><path class="call" d="M531 234H788"/><path class="head" d="M794 234L785 229.5V238.5Z"/><rect class="num" x="566" y="209" width="20" height="18" rx="9"/><text class="n" x="576" y="222" text-anchor="middle">2</text><text class="m" x="594" y="222">docker run --memory 2g</text><path class="call" d="M806 276H998"/><path class="head" d="M1004 276L995 271.5V280.5Z"/><rect class="num" x="831" y="251" width="20" height="18" rx="9"/><text class="n" x="841" y="264" text-anchor="middle">3</text><text class="m" x="859" y="264">container starts</text><path class="call re" d="M794 318H537"/><path class="head re" d="M531 318L540 313.5V322.5Z"/><rect class="num re" x="600" y="293" width="20" height="18" rx="9"/><text class="n re" x="610" y="306" text-anchor="middle">4</text><text class="m mu" x="628" y="306">loopback port</text><path class="call" d="M531 360H998"/><path class="head" d="M1004 360L995 355.5V364.5Z"/><rect class="num" x="540" y="335" width="20" height="18" rx="9"/><text class="n" x="550" y="348" text-anchor="middle">5</text><text class="m" x="568" y="348">GET /json/version until ready</text><path class="call re" d="M1004 402H537"/><path class="head re" d="M531 402L540 397.5V406.5Z"/><rect class="num re" x="846" y="377" width="20" height="18" rx="9"/><text class="n re" x="856" y="390" text-anchor="middle">6</text><text class="m mu" x="874" y="390">debugger URL</text><path class="call re" d="M519 444H243"/><path class="head re" d="M237 444L246 439.5V448.5Z"/><rect class="num re" x="268" y="419" width="20" height="18" rx="9"/><text class="n re" x="278" y="432" text-anchor="middle">7</text><text class="m mu" x="296" y="432">201 connectUrl, signingKey</text><path class="call" d="M237 520H513"/><path class="head" d="M519 520L510 515.5V524.5Z"/><rect class="num" x="280" y="495" width="20" height="18" rx="9"/><text class="n" x="290" y="508" text-anchor="middle">8</text><text class="m" x="308" y="508">WS /v1/sessions/:id/cdp</text><rect class="chk" x="541" y="508" width="227" height="26" rx="4"/><text class="c" x="551" y="525">Compares the key in constant time</text><path class="call" d="M531 574H998"/><path class="head" d="M1004 574L995 569.5V578.5Z"/><rect class="num" x="558" y="549" width="20" height="18" rx="9"/><text class="n" x="568" y="562" text-anchor="middle">9</text><text class="m" x="586" y="562">TCP to the debugger path</text><path class="call" d="M237 722H513"/><path class="head" d="M519 722L510 717.5V726.5Z"/><rect class="num" x="291" y="697" width="20" height="18" rx="9"/><text class="n" x="301" y="710" text-anchor="middle">10</text><text class="m" x="319" y="710">POST REQUEST_RELEASE</text><rect class="chk" x="541" y="710" width="171" height="26" rx="4"/><text class="c" x="551" y="727">Closes every open socket</text><path class="call" d="M531 774H788"/><path class="head" d="M794 774L785 769.5V778.5Z"/><rect class="num" x="604" y="749" width="20" height="18" rx="9"/><text class="n" x="614" y="762" text-anchor="middle">11</text><text class="m" x="632" y="762">docker rm -f</text><path class="call" d="M806 816H998"/><path class="head" d="M1004 816L995 811.5V820.5Z"/><rect class="num" x="827" y="791" width="20" height="18" rx="9"/><text class="n" x="837" y="804" text-anchor="middle">12</text><text class="m" x="855" y="804">container removed</text><path class="call re" d="M519 866H243"/><path class="head re" d="M237 866L246 861.5V870.5Z"/><rect class="num re" x="291" y="841" width="20" height="18" rx="9"/><text class="n re" x="301" y="854" text-anchor="middle">13</text><text class="m mu" x="319" y="854">200 status COMPLETED</text><rect class="pipe" x="235" y="606" width="775" height="44" rx="4"/><path class="pa" d="M257 623l-6 5 6 5M251 628h40M988 623l6 5-6 5M994 628h-40"/><text class="pt" x="622.5" y="633" text-anchor="middle">CDP WebSocket: raw bytes both ways, piped and never parsed</text><path class="x" d="M1003 823l14 14M1017 823l-14 14"/><path class="call" d="M24 917H52"/><text class="sub" x="62" y="921.500">Call</text><path class="call re" d="M117 917H145"/><text class="sub" x="155" y="921.500">Reply</text><path class="alive" d="M221 917H249"/><text class="sub" x="259" y="921.500">Browser alive</text></svg>
+<div class="seqlist"><section><h3>Create <small>One HTTP call</small></h3><ol><li value="1"><span class="dir">Your code to Gateway</span><code>POST /v1/sessions</code><span class="check">Checks Host, API key and session limit</span></li><li value="2"><span class="dir">Gateway to Docker</span><code>docker run --memory 2g</code></li><li value="3"><span class="dir">Docker to Chromium</span><code>container starts</code></li><li class=re value="4"><span class="dir">Docker to Gateway</span><code>loopback port</code></li><li value="5"><span class="dir">Gateway to Chromium</span><code>GET /json/version until ready</code></li><li class=re value="6"><span class="dir">Chromium to Gateway</span><code>debugger URL</code></li><li class=re value="7"><span class="dir">Gateway to Your code</span><code>201 connectUrl, signingKey</code></li></ol></section><section><h3>Connect <small>One WebSocket</small></h3><ol><li value="8"><span class="dir">Your code to Gateway</span><code>WS /v1/sessions/:id/cdp</code><span class="check">Compares the key in constant time</span></li><li value="9"><span class="dir">Gateway to Chromium</span><code>TCP to the debugger path</code></li></ol><p class="pipe"><strong>CDP WebSocket</strong>Raw bytes both ways, piped and never parsed</p></section><section><h3>Release <small>Or a timeout</small></h3><ol><li value="10"><span class="dir">Your code to Gateway</span><code>POST REQUEST_RELEASE</code><span class="check">Closes every open socket</span></li><li value="11"><span class="dir">Gateway to Docker</span><code>docker rm -f</code></li><li value="12"><span class="dir">Docker to Chromium</span><code>container removed</code></li><li class=re value="13"><span class="dir">Gateway to Your code</span><code>200 status COMPLETED</code></li></ol></section></div>
+</div></section>
+<section class="sec" id="url"><div class="wrap split">
+<div><h2>One URL is the whole interface</h2><p class="sub">Everything a client needs is in the connect URL. Treat it like a password.</p></div>
+<div class="anat"><div class="part a"><code>ws://127.0.0.1:8787</code><div class="note"><h3>Loopback</h3><p>Refuses other addresses while the key is the default.</p></div></div><div class="part b"><code>/v1/sessions/78e15cf4-…</code><div class="note"><h3>One session</h3><p>One container, removed on release or timeout.</p></div></div><div class="part c"><code>/cdp</code><div class="note"><h3>Plain CDP</h3><p>The gateway pipes the bytes and never parses them.</p></div></div><div class="part d"><code>?signingKey=Q7f…</code><div class="note"><h3>Signing key</h3><p>24 random bytes, new for each session, never logged.</p></div></div></div>
+</div></section>
+<section class="sec alt" id="compare"><div class="wrap split">
+<div><h2>What you get, and what you give up</h2><p class="sub">Hosted browser APIs do more and run at a bigger scale. This one is local, small and yours.</p></div>
+<table class="cmp"><thead><tr><td></td><th scope="col">Hosted browser APIs</th><th scope="col">headrail v0.1</th></tr></thead><tbody><tr><th scope="row">Account</th><td>Sign-up and an API key</td><td>None. You set the key</td></tr><tr><th scope="row">Bill</th><td>Usually by the browser hour</td><td>Your own hardware</td></tr><tr><th scope="row">Where pages load</th><td>Their cloud</td><td>Your machine and network</td></tr><tr><th scope="row">Concurrency</th><td>Set by your plan</td><td>4 sessions by default</td></tr><tr><th scope="row">Stealth, CAPTCHA solving</th><td>Common</td><td>None</td></tr><tr><th scope="row">Profiles, live view, recording</th><td>Common</td><td>Not in this version</td></tr><tr><th scope="row">Source</th><td>Varies by provider</td><td>Apache-2.0</td></tr></tbody></table>
+</div></section>
+<section class="sec" id="api"><div class="wrap">
+<div class="top"><h2>Six routes, one socket, nine settings</h2><p class="sub">Small enough to read before you run it.</p></div>
+<div class="api"><table class="routes"><caption>Routes</caption><tbody><tr><td><code>GET</code></td><td><code>/healthz</code></td><td>Liveness, no key needed</td></tr><tr><td><code>POST</code></td><td><code>/v1/sessions</code></td><td>Start a browser</td></tr><tr><td><code>GET</code></td><td><code>/v1/sessions</code></td><td>List, newest first</td></tr><tr><td><code>GET</code></td><td><code>/v1/sessions/:id</code></td><td>One session</td></tr><tr><td><code>POST</code></td><td><code>/v1/sessions/:id</code></td><td>Release it</td></tr><tr><td><code>DELETE</code></td><td><code>/v1/sessions/:id</code></td><td>Release it</td></tr><tr><td><code>WS</code></td><td><code>/v1/sessions/:id/cdp</code></td><td>Attach over CDP</td></tr></tbody></table><table class="kv"><caption>Settings</caption><tbody><tr><th scope="row"><code>HOST</code></th><td><code>127.0.0.1</code></td></tr><tr><th scope="row"><code>PORT</code></th><td><code>8787</code></td></tr><tr><th scope="row"><code>API_KEY</code></th><td><code>local</code></td></tr><tr><th scope="row"><code>PUBLIC_WS</code></th><td><code>ws://127.0.0.1:&lt;PORT&gt;</code></td></tr><tr><th scope="row"><code>WORKER_IMAGE</code></th><td><code>chromedp/headless-shell:latest</code></td></tr><tr><th scope="row"><code>WORKER_CDP_PORT</code></th><td><code>9222</code></td></tr><tr><th scope="row"><code>WORKER_MEMORY</code></th><td><code>2g</code></td></tr><tr><th scope="row"><code>MAX_SESSIONS</code></th><td><code>4</code></td></tr><tr><th scope="row"><code>DEFAULT_TIMEOUT</code></th><td><code>3600</code></td></tr></tbody></table></div>
+</div></section>
+<section class="sec dk" id="security"><div class="wrap split">
+<div><h2>Closed by default</h2><p class="sub">A CDP URL is full control of a browser, so the gateway starts locked down. Set your own API_KEY before you expose it.</p></div>
+<div class="guards"><div><h3>Loopback only</h3><p>It binds to 127.0.0.1 and will not start anywhere else with the default key.</p></div><div><h3>Host check</h3><p>Requests with an unknown Host header get a 403, which blocks DNS rebinding.</p></div><div><h3>A key per session</h3><p>24 random bytes protect each connect URL, and they are never logged.</p></div><div><h3>Hard limits</h3><p>Memory, session count and session length are all capped.</p></div></div>
+</div></section>
+<section class="sec" id="quickstart"><div class="wrap split">
+<div><h2>Run it locally</h2><p class="sub">Three commands. You need Docker running and Node 22 or newer.</p><div class="go"><a class="btn p" href="https://github.com/tanzir71/self-hosted-headless-browser-api">View on GitHub<svg class="ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg></a></div></div>
+<div class="term"><pre class="l" tabindex="0" aria-label="Install commands"><code><b>$</b> git clone https://github.com/tanzir71/self-hosted-headless-browser-api
+<b>$</b> docker pull chromedp/headless-shell:latest
+<b>$</b> cd self-hosted-headless-browser-api &amp;&amp; npm start</code></pre></div>
+</div></section>
+</main>
+<footer><div class="wrap">
+<div class="row"><a class="lockup" href="./" aria-label="headrail home"><svg class="mark" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M14 58V25L26 19V28H32C41.94 28 50 36.06 50 46V58H38V46C38 42.69 35.31 40 32 40H26V58Z"/><path fill="var(--accent)" d="M14 6H26V14L14 20Z"/></svg><span>headrail</span></a>
+<nav aria-label="Footer"><a href="https://github.com/tanzir71/self-hosted-headless-browser-api">GitHub</a><a href="https://github.com/tanzir71/self-hosted-headless-browser-api#readme">README</a><a href="https://github.com/tanzir71/self-hosted-headless-browser-api/blob/master/LICENSE">Licence</a><a href="https://tanziro.com">Made by tanziro.com</a></nav></div>
+<p>The worker image is pulled from Docker Hub when you run it and is not redistributed here.</p>
+</div></footer>
+<script type="text/plain" id="agent-prompt">Set up headrail, a self-hosted headless browser API, on this machine and use it for browser work.
+
+Repo: https://github.com/tanzir71/self-hosted-headless-browser-api
+Needs: Docker running, Node 22 or newer.
+
+1. git clone https://github.com/tanzir71/self-hosted-headless-browser-api
+2. docker pull chromedp/headless-shell:latest
+3. cd self-hosted-headless-browser-api && npm start
+   It listens on http://127.0.0.1:8787. GET /healthz returns {"ok":true} when it is up.
+
+To get a browser, POST http://127.0.0.1:8787/v1/sessions with the header "Authorization: Bearer local". Connect over CDP to connectUrl from the response, for example chromium.connectOverCDP(session.connectUrl) in Playwright.
+
+When you are done, release it: POST /v1/sessions/:id with the body {"status":"REQUEST_RELEASE"}.
+
+A connectUrl gives full control of the browser, so do not print it, log it or share it. Keep the server on 127.0.0.1.</script>
+<script>const tabs=[...document.querySelectorAll('[role=tab]')];
+const pick=i=>tabs.forEach((t,j)=>{const on=i===j;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on});
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>pick(i));t.addEventListener('keydown',ev=>{
+const n={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[ev.key];
+if(n===undefined)return;ev.preventDefault();pick(n);tabs[n].focus()})});
+const btn=document.getElementById('copy'),label=btn.querySelector('span'),idle=label.textContent;let timer;
+btn.addEventListener('click',async()=>{const text=document.getElementById('agent-prompt').textContent.trim();let ok=true;
+try{await navigator.clipboard.writeText(text)}catch{const a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity=0;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+label.textContent=ok?'Prompt copied':'Copy failed';document.getElementById('status').textContent=label.textContent;
+clearTimeout(timer);timer=setTimeout(()=>{label.textContent=idle;document.getElementById('status').textContent=''},2000)});</script>
+</body>
+</html>
