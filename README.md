@@ -1,4 +1,4 @@
-# browser-api
+# Self-hosted headless browser API
 
 A single-user HTTP gateway on localhost. It starts one headless Chromium container per session and returns a CDP WebSocket URL that any CDP client can attach to. Not affiliated with Browserbase. Session routes follow the shape of a subset of its sessions API.
 

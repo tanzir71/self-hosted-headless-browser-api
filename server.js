@@ -261,4 +261,4 @@ process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
 await runner.cleanup();
-server.listen(PORT, HOST, () => console.log(`browser-api listening on http://${HOST}:${PORT}`));
+server.listen(PORT, HOST, () => console.log(`self-hosted-headless-browser-api listening on http://${HOST}:${PORT}`));
